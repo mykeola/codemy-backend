@@ -80,8 +80,9 @@ class PlantAIService
 
     private function askGemini($prompt)
     {
+        // $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' . env('GEMINI_API_KEY');
         $response = Http::withHeaders(['Content-Type' => 'application/json'])
-            ->post('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=' . env('GEMINI_API_KEY'), [
+            ->post('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' . env('GEMINI_API_KEY'), [
                 'contents' => [['parts' => [['text' => $prompt]]]]
             ]);
         
@@ -89,17 +90,28 @@ class PlantAIService
     }
     
     private function askGeminiWithImage($prompt, $imagePath) {
-        $imageData = base64_encode(file_get_contents($imagePath));
-        $response = Http::withHeaders(['Content-Type' => 'application/json'])
-            ->post('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=' . env('GEMINI_API_KEY'), [
-                'contents' => [[
-                    'parts' => [
-                        ['text' => $prompt],
-                        ['inline_data' => ['mime_type' => 'image/jpeg', 'data' => $imageData]]
-                    ]
+    // Detect actual mime type (jpeg, png, etc.)
+    $mimeType = mime_content_type($imagePath);
+    $imageData = base64_encode(file_get_contents($imagePath));
+
+    $response = Http::post('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' . env('GEMINI_API_KEY'), [
+        'contents' => [[
+            'parts' => [
+                ['text' => $prompt],
+                ['inline_data' => [
+                    'mime_type' => $mimeType, 
+                    'data' => $imageData
                 ]]
-            ]);
-            
-        return $response->json()['candidates'][0]['content']['parts'][0]['text'] ?? 'AI Error';
+            ]
+        ]]
+    ]);
+    
+    // DEBUGGING: Change 'AI Error' to see the real error message if it fails
+    if ($response->failed()) {
+        \Log::error("Gemini AI Failed: " . $response->body());
+        return "AI Error: " . ($response->json()['error']['message'] ?? 'Unknown');
     }
+        
+    return $response->json()['candidates'][0]['content']['parts'][0]['text'] ?? 'No analysis found';
+}
 }
