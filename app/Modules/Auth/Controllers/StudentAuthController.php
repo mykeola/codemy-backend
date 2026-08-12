@@ -4,8 +4,12 @@ namespace App\Modules\Auth\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Auth\Services\AuthService;
+use App\Modules\Auth\Requests\StudentRegisterRequest;
+use App\Modules\Auth\Requests\StudentLoginRequest;
+use App\Modules\Auth\Requests\StudentUpdatePasswordRequest;
+use App\Modules\Student\Resources\StudentResource;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash; // <--- IMPORTANT: Add this import
+use Illuminate\Support\Facades\Hash;
 
 class StudentAuthController extends Controller
 {
@@ -16,14 +20,10 @@ class StudentAuthController extends Controller
         $this->authService = $authService;
     }
 
-    public function register(Request $request)
+    public function register(StudentRegisterRequest $request)
     {
         // Simple validation for now
-        $data = $request->validate([
-            'name' => 'required|string',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required|string|min:8'
-        ]);
+        $data = $request->validated();
 
         $result = $this->authService->registerStudent($data);
 
@@ -38,17 +38,14 @@ class StudentAuthController extends Controller
             'message' => 'Registration successful',
             'data' => [
                 'token' => $result['token'],
-                'user' => $result['user']
+                'user' => new StudentResource($result['user'])
             ]
         ], 201);
     }
 
-    public function login(Request $request)
+    public function login(StudentLoginRequest $request)
     {
-        $credentials = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required'
-        ]);
+        $credentials = $request->validated();
 
         $result = $this->authService->loginStudent($credentials);
 
@@ -65,7 +62,7 @@ class StudentAuthController extends Controller
             'message' => 'Login successful',
             'data' => [
                 'token' => $result['token'],
-                'user' => $result['user'] // Ensure User model appends 'role' if needed
+                'user' => new StudentResource($result['user']) // Ensure User model appends 'role' if needed
             ]
         ]);
     }
@@ -73,13 +70,10 @@ class StudentAuthController extends Controller
     /**
      * Update the logged-in student's password.
      */
-    public function updatePassword(Request $request)
+    public function updatePassword(StudentUpdatePasswordRequest $request)
     {
         // 1. Validate
-        $request->validate([
-            'current_password' => ['required', 'current_password'], // Checks if old password matches DB
-            'password' => ['required', 'string', 'min:8', 'confirmed'], // Checks if new password matches confirmation
-        ]);
+        $request->validated();
 
         // 2. Update
         $user = $request->user();
@@ -100,7 +94,7 @@ class StudentAuthController extends Controller
     public function me(Request $request)
     {
         return response()->json([
-            'user' => $request->user()
+            'user' => new StudentResource($request->user())
         ]);
     }
 

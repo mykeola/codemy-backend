@@ -16,6 +16,9 @@ Route::prefix('student')->middleware(['auth:sanctum'])->group(function () {
     // 2. Enroll in a course (for Free Tier or Subscribers)
     Route::post('/courses/{id}/enroll', [StudentCourseController::class, 'enroll']);
 
+    // 3. List courses available for enrollment (Pool/Free)
+    Route::get('/eligible-courses', [StudentCourseController::class, 'eligibleCourses']);
+
 
     // --- PROGRESS ROUTES (Existing) ---
     // Mark lesson as done

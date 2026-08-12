@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Modules\Course\Models\Course;
 use App\Modules\Earning\Services\EarningService;
+use App\Modules\Student\Services\EnrollmentService;
 
 class StudentCourseController extends Controller
 {
@@ -21,7 +22,7 @@ class StudentCourseController extends Controller
         $myCourses = $user->purchasedCourses()
             ->with('lecturer')
             ->withCount('lessons') // <--- NEW: Get total lesson count efficiently
-            ->orderByPivot('created_at', 'desc')
+            ->orderBy('course_user.created_at', 'desc')
             ->get()
             ->map(function ($course) use ($user) {
                 
@@ -50,55 +51,47 @@ class StudentCourseController extends Controller
     /**
      * Allow Subscribers or Free Tier users to "Add" a course to their dashboard.
      */
-    public function enroll(Request $request, $id, EarningService $earningService)
+    public function enroll(Request $request, $id, EnrollmentService $enrollmentService)
     {
         $user = Auth::guard('sanctum')->user();
-        $course = Course::where('is_published', true)->findOrFail($id);
+        
+        $result = $enrollmentService->enrollUserInCourse($user, $id);
 
-        // 1. Check if already enrolled
-        if ($user->purchasedCourses()->where('course_id', $id)->exists()) {
-            return response()->json(['message' => 'Already enrolled'], 200);
+        return response()->json(['message' => $result['message']], $result['status'] ?? 200);
+    }
+
+
+    /**
+     * Ensure controller is as free as possible. use Resource is needed. 
+     */
+
+    /**
+     * Get courses that the student is eligible to enroll in (Subscription Pool or Free Tier).
+     */
+    public function eligibleCourses()
+    {
+        $user = Auth::guard('sanctum')->user();
+        
+        $query = Course::where('is_published', true);
+        
+        if ($user->is_subscriber) {
+            // Subscription pool: price is 0/null OR is_free_tier
+            $query->where(function($q) {
+                $q->whereNull('price')->orWhere('price', 0)->orWhere('is_free_tier', true);
+            });
+        } else {
+            // Free tier: only is_free_tier
+            $query->where('is_free_tier', true);
         }
-
-        // 2. Check Eligibility
-        $canEnroll = false;
-
-        // A. Is it a Free Tier course?
-        if ($course->is_free_tier) {
-            $canEnroll = true;
-        }
-        // B. Is User a Subscriber AND Course is in Subscription Pool?
-        elseif ($user->is_subscriber && ($course->price == 0 || $course->price == null)) {
-            $canEnroll = true;
-        }
-
-        if ($canEnroll) {
-            // 3. Add to Dashboard
-            $user->purchasedCourses()->attach($course->id, [
-                'access_type' => 'enrolled',
-                'price_paid' => 0,
-                'created_at' => now(),
-                'updated_at' => now()
-            ]);
-
-            // 👇 NEW: TRIGGER ENGAGEMENT BONUS
-            // Only trigger if this is a Subscriber accessing a Pool Course
-            $isSubscriptionEnrollment = $user->is_subscriber 
-            && !$course->is_free_tier
-            && ($course->price == 0 || $course->price == null) 
-            ;
-            
-            if ($isSubscriptionEnrollment) {
-                $earningService->recordSubscriptionEngagement($course, $user->id);
-            }
-
-            return response()->json(['message' => 'Enrolled successfully']);
-        }
-
+        
+        // Exclude already enrolled/purchased courses
+        $alreadyEnrolledIds = $user->purchasedCourses()->pluck('course_id');
+        $query->whereNotIn('id', $alreadyEnrolledIds);
+        
+        $courses = $query->with('lecturer')->latest()->get();
+        
         return response()->json([
-            'message' => 'You cannot enroll in this course for free. Please subscribe.'
-        ], 403);
-
-
+            'data' => $courses
+        ]);
     }
 }

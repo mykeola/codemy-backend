@@ -30,7 +30,12 @@ class Lesson extends Model
     }
 
     public function materials()
-{
-    return $this->hasMany(LessonMaterial::class);
-}
+    {
+        return $this->hasMany(LessonMaterial::class);
+    }
+
+    public function quiz()
+    {
+        return $this->hasOne(\App\Modules\Quiz\Models\Assignment::class);
+    }
 }

@@ -21,8 +21,6 @@ class CourseFactory extends Factory
             'price' => 10000,
             'is_published' => true,
             'is_free_tier' => false,
-            // Create a User with the role of lecturer automatically
-            // 'lecturer_id' => User::factory()->state(['role' => 'lecturer']),
             'lecturer_id' => Lecturer::factory(),
         ];
     }

@@ -1,0 +1,366 @@
+﻿
+   PASS  Tests\Unit\ExampleTest
+  Γ£ô that true is truΓÇª 0.02s  
+
+   PASS  Tests\Feature\ExampleTest
+  Γ£ô the applicationΓÇª  0.46s  
+
+   PASS  Tests\Feature\Feature\Admin\AdminAuthTest
+  Γ£ô admin can loginΓÇª  0.71s  
+  Γ£ô student cannot lΓÇª 0.05s  
+
+   PASS  Tests\Feature\Feature\Admin\AdminDashboardTest
+  Γ£ô admin can view pΓÇª 0.06s  
+
+   FAIL  Tests\Feature\Feature\Admin\AdminStatsTest
+  Γ¿» admin can see toΓÇª 0.07s  
+
+   FAIL  Tests\Feature\Feature\Admin\LecturerVerificationTest
+  Γ¿» unverified lectuΓÇª 0.05s  
+  Γ£ô admin can approvΓÇª 0.06s  
+  Γ£ô verified lectureΓÇª 0.05s  
+
+   PASS  Tests\Feature\Feature\Auth\LoginTest
+  Γ£ô student can logiΓÇª 0.06s  
+  Γ£ô student cannot lΓÇª 0.25s  
+
+   PASS  Tests\Feature\Feature\Course\CourseAccessTest
+  Γ£ô any user can accΓÇª 0.07s  
+  Γ£ô subscriber can aΓÇª 0.06s  
+  Γ£ô expired subscribΓÇª 0.05s  
+  Γ£ô individual buyerΓÇª 0.07s  
+  Γ£ô non buyer cannotΓÇª 0.06s  
+
+   PASS  Tests\Feature\Feature\Course\CourseCreationTest
+  Γ£ô lecturer can creΓÇª 0.10s  
+  Γ£ô lecturer can addΓÇª 0.07s  
+
+   PASS  Tests\Feature\Feature\Course\CourseListTest
+  Γ£ô guest can view cΓÇª 0.05s  
+  Γ£ô student can viewΓÇª 0.07s  
+
+   FAIL  Tests\Feature\Feature\Course\CourseSecurityTest
+  Γ¿» student cannot cΓÇª 0.06s  
+
+   FAIL  Tests\Feature\Feature\Course\LessonAccessTest
+  Γ¿» guest can see prΓÇª 0.07s  
+
+   PASS  Tests\Feature\Feature\Lecturer\LecturerManagementTest
+  Γ£ô lecturer can ediΓÇª 0.05s  
+  Γ£ô lecturer cannotΓÇª  0.04s  
+  Γ£ô lecturer can seeΓÇª 0.04s  
+
+   FAIL  Tests\Feature\Feature\Payment\PaymentFlowTest
+  Γ£ô webhook validateΓÇª 0.05s  
+  Γ£ô successful paymeΓÇª 0.12s  
+  Γ¿» successful subscΓÇª 0.05s  
+  Γ£ô successful certiΓÇª 0.07s  
+
+   FAIL  Tests\Feature\Feature\Student\CertificateLogicTest
+  Γ¿» fails if progresΓÇª 0.07s  
+  Γ£ô blocks user afteΓÇª 0.06s  
+  Γ¿» uses paid balancΓÇª 0.06s  
+  Γ£ô downloads pdf ifΓÇª 0.24s  
+
+   PASS  Tests\Feature\Feature\Student\ProgressTest
+  Γ£ô student can compΓÇª 0.06s  
+
+   PASS  Tests\Feature\Feature\Student\StudentDashboardTest
+  Γ£ô student can viewΓÇª 0.06s  
+  Γ£ô subscriber can eΓÇª 0.06s  
+  Γ£ô non subscriber cΓÇª 0.04s  
+  ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ  
+   FAILEDΓÇª  QueryException   
+  SQLSTATE[HY000]: General error: 1 table earnings has no column named course_id (Connection: sqlite, SQL: insert into "earnings" ("amount", "course_id", "created_at", "lecturer_id", "platform_fee", "status", "updated_at") values (4500, 1, 2026-04-03 18:25:43, 1, 5000, completed, 2026-04-03 18:25:43), (4500, 1, 2026-04-03 18:25:43, 1, 5000, completed, 2026-04-03 18:25:43))
+
+  at vendor\laravel\framework\src\Illuminate\Database\Connection.php:564
+    560Γûò             if ($this->pretending()) {
+    561Γûò                 return true;
+    562Γûò             }
+    563Γûò 
+  Γ₧£ 564Γûò             $statement = $this->getPdo()->prepare($query);
+    565Γûò 
+    566Γûò             $this->bindValues($statement, $this->prepareBindings($bindings));
+    567Γûò 
+    568Γûò             $this->recordsHaveBeenModified();
+
+  1   vendor\laravel\framework\src\Illuminate\Database\Connection.php:564
+  2   vendor\laravel\framework\src\Illuminate\Database\Connection.php:811
+
+  ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ  
+   FAILED  Tests\FeatureΓÇª   
+  Expected response status code [403] but received 201.
+Failed asserting that 201 is identical to 403.
+
+  at tests\Feature\Feature\Admin\LecturerVerificationTest.php:27
+     23Γûò                              'price' => 1000
+     24Γûò                          ]);
+     25Γûò 
+     26Γûò         // 3. Assert Forbidden
+  Γ₧£  27Γûò         $response->assertStatus(403)
+     28Γûò                  ->assertJsonFragment(['message' => 'Your account is pending verification. Please wait for Admin approval.']);
+     29Γûò     }
+     30Γûò 
+     31Γûò     public function test_admin_can_approve_lecturer()
+
+  ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ  
+   FAILED  Tests\FeatureΓÇª   
+  Expected response status code [403] but received 500.
+Failed asserting that 500 is identical to 403.
+
+The following exception occurred during the last request:
+
+PDOException: SQLSTATE[23000]: Integrity constraint violation: 19 FOREIGN KEY constraint failed in C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Connection.php:570
+Stack trace:
+#0 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Connection.php(570): PDOStatement->execute()
+#1 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Connection.php(811): Illuminate\Database\Connection->Illuminate\Database\{closure}('insert into "co...', Array)
+#2 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Connection.php(778): Illuminate\Database\Connection->runQueryCallback('insert into "co...', Array, Object(Closure))
+#3 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Connection.php(559): Illuminate\Database\Connection->run('insert into "co...', Array, Object(Closure))
+#4 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Connection.php(523): Illuminate\Database\Connection->statement('insert into "co...', Array)
+#5 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php(32): Illuminate\Database\Connection->insert('insert into "co...', Array)
+#6 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php(3853): Illuminate\Database\Query\Processors\Processor->processInsertGetId(Object(Illuminate\Database\Query\Builder), 'insert into "co...', Array, 'id')
+#7 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php(2235): Illuminate\Database\Query\Builder->insertGetId(Array, 'id')
+#8 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php(1436): Illuminate\Database\Eloquent\Builder->__call('insertGetId', Array)
+#9 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php(1401): Illuminate\Database\Eloquent\Model->insertAndSetId(Object(Illuminate\Database\Eloquent\Builder), Array)
+#10 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php(1240): Illuminate\Database\Eloquent\Model->performInsert(Object(Illuminate\Database\Eloquent\Builder))
+#11 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php(1219): Illuminate\Database\Eloquent\Model->save()
+#12 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Support\helpers.php(390): Illuminate\Database\Eloquent\Builder->Illuminate\Database\Eloquent\{closure}(Object(App\Modules\Course\Models\Course))
+#13 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php(1218): tap(Object(App\Modules\Course\Models\Course), Object(Closure))
+#14 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php(23): Illuminate\Database\Eloquent\Builder->create(Array)
+#15 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php(2540): Illuminate\Database\Eloquent\Model->forwardCallTo(Object(Illuminate\Database\Eloquent\Builder), 'create', Array)
+#16 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php(2556): Illuminate\Database\Eloquent\Model->__call('create', Array)
+#17 C:\xampp\htdocs\codemy\codemy - Antigraviity\app\Modules\Course\Controllers\CourseController.php(82): Illuminate\Database\Eloquent\Model::__callStatic('create', Array)
+#18 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Routing\ControllerDispatcher.php(46): App\Modules\Course\Controllers\CourseController->store(Object(Illuminate\Http\Request))
+#19 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Routing\Route.php(265): Illuminate\Routing\ControllerDispatcher->dispatch(Object(Illuminate\Routing\Route), Object(App\Modules\Course\Controllers\CourseController), 'store')
+#20 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Routing\Route.php(211): Illuminate\Routing\Route->runController()
+#21 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Routing\Router.php(822): Illuminate\Routing\Route->run()
+#22 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Routing\Router->Illuminate\Routing\{closure}(Object(Illuminate\Http\Request))
+#23 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Routing\Middleware\SubstituteBindings.php(50): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#24 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(219): Illuminate\Routing\Middleware\SubstituteBindings->handle(Object(Illuminate\Http\Request), Object(Closure))
+#25 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Auth\Middleware\Authenticate.php(63): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#26 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(219): Illuminate\Auth\Middleware\Authenticate->handle(Object(Illuminate\Http\Request), Object(Closure), 'sanctum')
+#27 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(137): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#28 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Routing\Router.php(821): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+#29 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Routing\Router.php(800): Illuminate\Routing\Router->runRouteWithinStack(Object(Illuminate\Routing\Route), Object(Illuminate\Http\Request))
+#30 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Routing\Router.php(764): Illuminate\Routing\Router->runRoute(Object(Illuminate\Http\Request), Object(Illuminate\Routing\Route))
+#31 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Routing\Router.php(753): Illuminate\Routing\Router->dispatchToRoute(Object(Illuminate\Http\Request))
+#32 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(200): Illuminate\Routing\Router->dispatch(Object(Illuminate\Http\Request))
+#33 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Kernel->Illuminate\Foundation\Http\{closure}(Object(Illuminate\Http\Request))
+#34 C:\xampp\htdocs\codemy\codemy - Antigraviity\app\Http\Middleware\AddAuthTokenFromQuery.php(24): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#35 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(219): App\Http\Middleware\AddAuthTokenFromQuery->handle(Object(Illuminate\Http\Request), Object(Closure))
+#36 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#37 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull.php(31): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+#38 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(219): Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull->handle(Object(Illuminate\Http\Request), Object(Closure))
+#39 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#40 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TrimStrings.php(51): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+#41 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(219): Illuminate\Foundation\Http\Middleware\TrimStrings->handle(Object(Illuminate\Http\Request), Object(Closure))
+#42 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Http\Middleware\ValidatePostSize.php(27): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#43 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(219): Illuminate\Http\Middleware\ValidatePostSize->handle(Object(Illuminate\Http\Request), Object(Closure))
+#44 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance.php(109): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#45 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(219): Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance->handle(Object(Illuminate\Http\Request), Object(Closure))
+#46 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Http\Middleware\HandleCors.php(61): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#47 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(219): Illuminate\Http\Middleware\HandleCors->handle(Object(Illuminate\Http\Request), Object(Closure))
+#48 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Http\Middleware\TrustProxies.php(58): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#49 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(219): Illuminate\Http\Middleware\TrustProxies->handle(Object(Illuminate\Http\Request), Object(Closure))
+#50 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\InvokeDeferredCallbacks.php(22): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#51 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(219): Illuminate\Foundation\Http\Middleware\InvokeDeferredCallbacks->handle(Object(Illuminate\Http\Request), Object(Closure))
+#52 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Http\Middleware\ValidatePathEncoding.php(26): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#53 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(219): Illuminate\Http\Middleware\ValidatePathEncoding->handle(Object(Illuminate\Http\Request), Object(Closure))
+#54 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(137): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#55 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(175): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+#56 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(144): Illuminate\Foundation\Http\Kernel->sendRequestThroughRouter(Object(Illuminate\Http\Request))
+#57 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(607): Illuminate\Foundation\Http\Kernel->handle(Object(Illuminate\Http\Request))
+#58 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(573): Illuminate\Foundation\Testing\TestCase->call('POST', '/api/courses', Array, Array, Array, Array, '{"title":"Hacke...')
+#59 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(411): Illuminate\Foundation\Testing\TestCase->json('POST', '/api/courses', Array, Array, 0)
+#60 C:\xampp\htdocs\codemy\codemy - Antigraviity\tests\Feature\Feature\Course\CourseSecurityTest.php(20): Illuminate\Foundation\Testing\TestCase->postJson('/api/courses', Array)
+#61 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\phpunit\phpunit\src\Framework\TestCase.php(1656): Tests\Feature\Feature\Course\CourseSecurityTest->test_student_cannot_create_a_course()
+#62 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\phpunit\phpunit\src\Framework\TestCase.php(514): PHPUnit\Framework\TestCase->runTest()
+#63 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\phpunit\phpunit\src\Framework\TestRunner\TestRunner.php(87): PHPUnit\Framework\TestCase->runBare()
+#64 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\phpunit\phpunit\src\Framework\TestCase.php(361): PHPUnit\Framework\TestRunner->run(Object(Tests\Feature\Feature\Course\CourseSecurityTest))
+#65 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\phpunit\phpunit\src\Framework\TestSuite.php(369): PHPUnit\Framework\TestCase->run()
+#66 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\phpunit\phpunit\src\Framework\TestSuite.php(369): PHPUnit\Framework\TestSuite->run()
+#67 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\phpunit\phpunit\src\Framework\TestSuite.php(369): PHPUnit\Framework\TestSuite->run()
+#68 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\phpunit\phpunit\src\TextUI\TestRunner.php(64): PHPUnit\Framework\TestSuite->run()
+#69 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\phpunit\phpunit\src\TextUI\Application.php(211): PHPUnit\TextUI\TestRunner->run(Object(PHPUnit\TextUI\Configuration\Configuration), Object(PHPUnit\Runner\ResultCache\DefaultResultCache), Object(PHPUnit\Framework\TestSuite))
+#70 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\pestphp\pest\src\Kernel.php(103): PHPUnit\TextUI\Application->run(Array)
+#71 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\pestphp\pest\bin\pest(184): Pest\Kernel->handle(Array, Array)
+#72 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\pestphp\pest\bin\pest(192): {closure}()
+#73 {main}
+
+Next Illuminate\Database\QueryException: SQLSTATE[23000]: Integrity constraint violation: 19 FOREIGN KEY constraint failed (Connection: sqlite, SQL: insert into "courses" ("title", "slug", "description", "price", "is_free_tier", "is_premium", "is_featured", "lecturer_id", "thumbnail_url", "is_published", "updated_at", "created_at") values (Hacked Course, hacked-course-69d006291172d, ?, 1000, 0, 0, 0, 1, ?, 0, 2026-04-03 18:25:45, 2026-04-03 18:25:45)) in C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Connection.php:824
+Stack trace:
+#0 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Connection.php(778): Illuminate\Database\Connection->runQueryCallback('insert into "co...', Array, Object(Closure))
+#1 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Connection.php(559): Illuminate\Database\Connection->run('insert into "co...', Array, Object(Closure))
+#2 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Connection.php(523): Illuminate\Database\Connection->statement('insert into "co...', Array)
+#3 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Query\Processors\Processor.php(32): Illuminate\Database\Connection->insert('insert into "co...', Array)
+#4 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Query\Builder.php(3853): Illuminate\Database\Query\Processors\Processor->processInsertGetId(Object(Illuminate\Database\Query\Builder), 'insert into "co...', Array, 'id')
+#5 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php(2235): Illuminate\Database\Query\Builder->insertGetId(Array, 'id')
+#6 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php(1436): Illuminate\Database\Eloquent\Builder->__call('insertGetId', Array)
+#7 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php(1401): Illuminate\Database\Eloquent\Model->insertAndSetId(Object(Illuminate\Database\Eloquent\Builder), Array)
+#8 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php(1240): Illuminate\Database\Eloquent\Model->performInsert(Object(Illuminate\Database\Eloquent\Builder))
+#9 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php(1219): Illuminate\Database\Eloquent\Model->save()
+#10 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Support\helpers.php(390): Illuminate\Database\Eloquent\Builder->Illuminate\Database\Eloquent\{closure}(Object(App\Modules\Course\Models\Course))
+#11 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Builder.php(1218): tap(Object(App\Modules\Course\Models\Course), Object(Closure))
+#12 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Support\Traits\ForwardsCalls.php(23): Illuminate\Database\Eloquent\Builder->create(Array)
+#13 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php(2540): Illuminate\Database\Eloquent\Model->forwardCallTo(Object(Illuminate\Database\Eloquent\Builder), 'create', Array)
+#14 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Database\Eloquent\Model.php(2556): Illuminate\Database\Eloquent\Model->__call('create', Array)
+#15 C:\xampp\htdocs\codemy\codemy - Antigraviity\app\Modules\Course\Controllers\CourseController.php(82): Illuminate\Database\Eloquent\Model::__callStatic('create', Array)
+#16 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Routing\ControllerDispatcher.php(46): App\Modules\Course\Controllers\CourseController->store(Object(Illuminate\Http\Request))
+#17 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Routing\Route.php(265): Illuminate\Routing\ControllerDispatcher->dispatch(Object(Illuminate\Routing\Route), Object(App\Modules\Course\Controllers\CourseController), 'store')
+#18 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Routing\Route.php(211): Illuminate\Routing\Route->runController()
+#19 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Routing\Router.php(822): Illuminate\Routing\Route->run()
+#20 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Routing\Router->Illuminate\Routing\{closure}(Object(Illuminate\Http\Request))
+#21 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Routing\Middleware\SubstituteBindings.php(50): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#22 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(219): Illuminate\Routing\Middleware\SubstituteBindings->handle(Object(Illuminate\Http\Request), Object(Closure))
+#23 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Auth\Middleware\Authenticate.php(63): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#24 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(219): Illuminate\Auth\Middleware\Authenticate->handle(Object(Illuminate\Http\Request), Object(Closure), 'sanctum')
+#25 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(137): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#26 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Routing\Router.php(821): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+#27 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Routing\Router.php(800): Illuminate\Routing\Router->runRouteWithinStack(Object(Illuminate\Routing\Route), Object(Illuminate\Http\Request))
+#28 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Routing\Router.php(764): Illuminate\Routing\Router->runRoute(Object(Illuminate\Http\Request), Object(Illuminate\Routing\Route))
+#29 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Routing\Router.php(753): Illuminate\Routing\Router->dispatchToRoute(Object(Illuminate\Http\Request))
+#30 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(200): Illuminate\Routing\Router->dispatch(Object(Illuminate\Http\Request))
+#31 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(180): Illuminate\Foundation\Http\Kernel->Illuminate\Foundation\Http\{closure}(Object(Illuminate\Http\Request))
+#32 C:\xampp\htdocs\codemy\codemy - Antigraviity\app\Http\Middleware\AddAuthTokenFromQuery.php(24): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#33 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(219): App\Http\Middleware\AddAuthTokenFromQuery->handle(Object(Illuminate\Http\Request), Object(Closure))
+#34 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#35 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull.php(31): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+#36 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(219): Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull->handle(Object(Illuminate\Http\Request), Object(Closure))
+#37 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#38 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\TrimStrings.php(51): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle(Object(Illuminate\Http\Request), Object(Closure))
+#39 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(219): Illuminate\Foundation\Http\Middleware\TrimStrings->handle(Object(Illuminate\Http\Request), Object(Closure))
+#40 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Http\Middleware\ValidatePostSize.php(27): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#41 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(219): Illuminate\Http\Middleware\ValidatePostSize->handle(Object(Illuminate\Http\Request), Object(Closure))
+#42 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance.php(109): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#43 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(219): Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance->handle(Object(Illuminate\Http\Request), Object(Closure))
+#44 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Http\Middleware\HandleCors.php(61): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#45 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(219): Illuminate\Http\Middleware\HandleCors->handle(Object(Illuminate\Http\Request), Object(Closure))
+#46 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Http\Middleware\TrustProxies.php(58): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#47 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(219): Illuminate\Http\Middleware\TrustProxies->handle(Object(Illuminate\Http\Request), Object(Closure))
+#48 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Foundation\Http\Middleware\InvokeDeferredCallbacks.php(22): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#49 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(219): Illuminate\Foundation\Http\Middleware\InvokeDeferredCallbacks->handle(Object(Illuminate\Http\Request), Object(Closure))
+#50 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Http\Middleware\ValidatePathEncoding.php(26): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#51 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(219): Illuminate\Http\Middleware\ValidatePathEncoding->handle(Object(Illuminate\Http\Request), Object(Closure))
+#52 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Pipeline\Pipeline.php(137): Illuminate\Pipeline\Pipeline->Illuminate\Pipeline\{closure}(Object(Illuminate\Http\Request))
+#53 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(175): Illuminate\Pipeline\Pipeline->then(Object(Closure))
+#54 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Foundation\Http\Kernel.php(144): Illuminate\Foundation\Http\Kernel->sendRequestThroughRouter(Object(Illuminate\Http\Request))
+#55 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(607): Illuminate\Foundation\Http\Kernel->handle(Object(Illuminate\Http\Request))
+#56 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(573): Illuminate\Foundation\Testing\TestCase->call('POST', '/api/courses', Array, Array, Array, Array, '{"title":"Hacke...')
+#57 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\laravel\framework\src\Illuminate\Foundation\Testing\Concerns\MakesHttpRequests.php(411): Illuminate\Foundation\Testing\TestCase->json('POST', '/api/courses', Array, Array, 0)
+#58 C:\xampp\htdocs\codemy\codemy - Antigraviity\tests\Feature\Feature\Course\CourseSecurityTest.php(20): Illuminate\Foundation\Testing\TestCase->postJson('/api/courses', Array)
+#59 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\phpunit\phpunit\src\Framework\TestCase.php(1656): Tests\Feature\Feature\Course\CourseSecurityTest->test_student_cannot_create_a_course()
+#60 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\phpunit\phpunit\src\Framework\TestCase.php(514): PHPUnit\Framework\TestCase->runTest()
+#61 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\phpunit\phpunit\src\Framework\TestRunner\TestRunner.php(87): PHPUnit\Framework\TestCase->runBare()
+#62 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\phpunit\phpunit\src\Framework\TestCase.php(361): PHPUnit\Framework\TestRunner->run(Object(Tests\Feature\Feature\Course\CourseSecurityTest))
+#63 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\phpunit\phpunit\src\Framework\TestSuite.php(369): PHPUnit\Framework\TestCase->run()
+#64 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\phpunit\phpunit\src\Framework\TestSuite.php(369): PHPUnit\Framework\TestSuite->run()
+#65 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\phpunit\phpunit\src\Framework\TestSuite.php(369): PHPUnit\Framework\TestSuite->run()
+#66 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\phpunit\phpunit\src\TextUI\TestRunner.php(64): PHPUnit\Framework\TestSuite->run()
+#67 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\phpunit\phpunit\src\TextUI\Application.php(211): PHPUnit\TextUI\TestRunner->run(Object(PHPUnit\TextUI\Configuration\Configuration), Object(PHPUnit\Runner\ResultCache\DefaultResultCache), Object(PHPUnit\Framework\TestSuite))
+#68 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\pestphp\pest\src\Kernel.php(103): PHPUnit\TextUI\Application->run(Array)
+#69 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\pestphp\pest\bin\pest(184): Pest\Kernel->handle(Array, Array)
+#70 C:\xampp\htdocs\codemy\codemy - Antigraviity\vendor\pestphp\pest\bin\pest(192): {closure}()
+#71 {main}
+
+----------------------------------------------------------------------------------
+
+SQLSTATE[23000]: Integrity constraint violation: 19 FOREIGN KEY constraint failed (Connection: sqlite, SQL: insert into "courses" ("title", "slug", "description", "price", "is_free_tier", "is_premium", "is_featured", "lecturer_id", "thumbnail_url", "is_published", "updated_at", "created_at") values (Hacked Course, hacked-course-69d006291172d, ?, 1000, 0, 0, 0, 1, ?, 0, 2026-04-03 18:25:45, 2026-04-03 18:25:45))
+
+  at tests\Feature\Feature\Course\CourseSecurityTest.php:27
+     23Γûò                          ]);
+     24Γûò 
+     25Γûò         // 3. EXPECTATION: Should be Forbidden (403)
+     26Γûò         // REALITY RIGHT NOW: Will likely be Created (201) or OK (200)
+  Γ₧£  27Γûò         $response->assertStatus(403);
+     28Γûò     }
+     29Γûò }
+
+  ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ  
+   FAILED  Tests\FeatureΓÇª   
+  Found unexpected JSON fragment: 
+
+[{"video_url":"https:\/\/secret-video.com\/123"}]
+
+within
+
+[{"data":{"access_granted":false,"average_rating":0,"created_at":"2026-04-03T18:25:45.000000Z","description":"Aut fuga dolore aut ad ut laudantium. Harum eos praesentium accusamus iste placeat eos. Ut quisquam odit ex voluptatum dolores temporibus et.","id":1,"is_featured":false,"is_free_tier":false,"is_premium":false,"is_published":true,"lecturer":{"avatar_url":null,"email":"hulda27@example.com","id":1,"name":"Howell Funk","role":"lecturer"},"lecturer_id":1,"lessons":[{"course_id":1,"description":null,"duration_minutes":10,"id":1,"is_preview":false,"materials":[],"position":1,"title":"Premium Secret","video_url":"https:\/\/secret-video.com\/123"},{"course_id":1,"description":null,"duration_minutes":10,"id":2,"is_preview":true,"materials":[],"position":5,"title":"Free Teaser","video_url":"https:\/\/public-video.com\/abc"}],"lessons_count":null,"price":"10000.00","rating_count":0,"reviews":[],"slug":"voluptas-porro-voluptates-excepturi-maiores-fuga-eveniet-dolorum","students_count":0,"thumbnail_url":"https:\/\/via.placeholder.com\/640x480.png\/000099?text=ea","title":"Nemo voluptatem non eius occaecati natus.","total_hours":0.3,"updated_at":"2026-04-03T18:25:45.000000Z"}}].
+Failed asserting that true is false.
+
+  at tests\Feature\Feature\Course\LessonAccessTest.php:44
+     40Γûò     ]);
+     41Γûò 
+     42Γûò     // CHECK 2: The LOCKED lesson should NOT show its video URL
+     43Γûò     // We check that the URL string is completely missing from the JSON response
+  Γ₧£  44Γûò     $response->assertJsonMissing([
+     45Γûò         'video_url' => 'https://secret-video.com/123'
+     46Γûò     ]);
+     47Γûò });
+
+  ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ  
+   FAILED  Tests\FeatureΓÇª   
+  Failed asserting that false is true.
+
+  at tests\Feature\Feature\Payment\PaymentFlowTest.php:121
+    117Γûò 
+    118Γûò         // 4. Assert User is now a Subscriber
+    119Γûò         $user->refresh(); // Reload from DB
+    120Γûò         
+  Γ₧£ 121Γûò         $this->assertTrue($user->is_subscriber);
+    122Γûò         $this->assertNotNull($user->subscription_expires_at);
+    123Γûò         // Ensure expiry is roughly 30 days from now
+    124Γûò         $this->assertTrue($user->subscription_expires_at->isFuture());
+    125Γûò     }
+
+  1   tests\Feature\Feature\Payment\PaymentFlowTest.php:121
+
+  ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ  
+   FAILED  Tests\FeatureΓÇª   
+  Unable to find JSON fragment: 
+
+[{"attempts_remaining":2}]
+
+within
+
+[{"attempts_remaining":3,"message":"Course not completed. Progress is 50%."}].
+Failed asserting that false is true.
+
+  at tests\Feature\Feature\Student\CertificateLogicTest.php:153
+    149Γûò 
+    150Γûò         $this->actingAs($user)
+    151Γûò              ->get("/api/student/courses/{$course->id}/certificate")
+    152Γûò              ->assertStatus(403)
+  Γ₧£ 153Γûò              ->assertJsonFragment(['attempts_remaining' => 2]); // Started at 3, failed 1, now 2 left
+    154Γûò 
+    155Γûò         // Verify DB incremented
+    156Γûò         $this->assertDatabaseHas('certificate_attempts', [
+    157Γûò             'user_id' => $user->id,
+
+  ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ  
+   FAILED  Tests\FeatureΓÇª   
+  Failed asserting that a row in the table [certificate_attempts] matches the attributes {
+    "user_id": 1,
+    "paid_attempts_balance": 0
+}.
+
+Found similar results: [
+    {
+        "user_id": 1,
+        "paid_attempts_balance": 1
+    }
+].
+
+  at tests\Feature\Feature\Student\CertificateLogicTest.php:216
+    212Γûò              ->get("/api/student/courses/{$course->id}/certificate")
+    213Γûò              ->assertStatus(403); // Still fails progress check
+    214Γûò 
+    215Γûò         // Verify paid balance was deducted
+  Γ₧£ 216Γûò         $this->assertDatabaseHas('certificate_attempts', [
+    217Γûò             'user_id' => $user->id,
+    218Γûò             'paid_attempts_balance' => 0 // Deducted
+    219Γûò         ]);
+    220Γûò     }
+
+
+  Tests:    7 failed, 30 passed (74 assertions)
+  Duration: 4.14s
+

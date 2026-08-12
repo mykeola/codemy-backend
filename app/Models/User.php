@@ -18,6 +18,7 @@ class User extends Authenticatable
         'email',
         'password',
         'is_subscriber',
+        'subscription_plan',
         'subscription_expires_at',
         'role',
         'avatar',
@@ -43,9 +44,22 @@ class User extends Authenticatable
     }
 
     // ✅ 1. Add 'avatar_url' to the appends list
-    protected $appends = ['avatar_url'];
+    protected $appends = ['avatar_url', 'quota_status', 'subscription_days_left'];
 
-    // ✅ 2. Create the Accessor Logic
+    public function getSubscriptionDaysLeftAttribute()
+    {
+        if (!$this->subscription_expires_at || !$this->is_subscriber) {
+            return null;
+        }
+
+        $expiry = Carbon::parse($this->subscription_expires_at);
+        if ($expiry->isPast()) {
+            return 0;
+        }
+
+        return (int) now()->diffInDays($expiry, false) + 1; // +1 to be inclusive of the final day
+    }
+
     public function getAvatarUrlAttribute()
     {
         if (!$this->avatar) {
@@ -59,6 +73,24 @@ class User extends Authenticatable
 
         // Otherwise, generate the full localhost URL
         return asset('storage/' . $this->avatar);
+    }
+
+    public function getQuotaStatusAttribute()
+    {
+        $settings = \App\Modules\Admin\Models\SystemSetting::current();
+        $limit = $this->is_subscriber ? $settings->premium_monthly_quota : $settings->free_tier_monthly_quota;
+        
+        $used = $this->purchasedCourses()
+            ->wherePivot('access_type', 'enrolled')
+            ->wherePivot('created_at', '>=', now()->startOfMonth())
+            ->count();
+
+        return [
+            'limit' => (int)$limit,
+            'used' => (int)$used,
+            'remaining' => (int)max(0, $limit - $used),
+            'percent' => $limit > 0 ? round(($used / $limit) * 100) : 0,
+        ];
     }
 
     // --- RELATIONSHIPS ---

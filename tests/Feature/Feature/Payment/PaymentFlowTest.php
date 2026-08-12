@@ -103,7 +103,10 @@ class PaymentFlowTest extends TestCase
                 'amount' => 499000, // 4,990 Naira
                 'customer' => ['email' => $user->email],
                 // Crucial: This metadata triggers the Subscription Listener
-                'metadata' => ['type' => 'subscription'] 
+                'metadata' => [
+                    'type' => 'subscription',
+                    'user_id' => $user->id
+                ] 
             ]
         ];
 

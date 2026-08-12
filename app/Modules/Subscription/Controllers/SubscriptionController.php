@@ -20,11 +20,16 @@ class SubscriptionController extends Controller
         $this->paystack = $paystack;
     }
 
-    // 1. Start Subscription (₦4,990)
+    // 1. Start Subscription (Monthly: ₦4,990 | Yearly: ₦49,900)
     public function initiateSubscription(Request $request)
     {
         $user = $request->user();
-        $amount = 4990; 
+        $settings = \App\Modules\Admin\Models\SystemSetting::current();
+        
+        // Validate plan
+        $plan = $request->input('plan', 'monthly'); // Default to monthly
+        
+        $amount = ($plan === 'yearly') ? $settings->yearly_subscription_price : $settings->monthly_subscription_price; 
         $reference = 'SUB-' . Str::random(10);
 
         Transaction::create([
@@ -41,8 +46,9 @@ class SubscriptionController extends Controller
                 $amount, 
                 [
                     'type' => 'subscription',
+                    'plan_type' => $plan, // ✅ Pass plan type to listener
                     'reference' => $reference,
-                    'user_id' => $user->id // ✅ Present
+                    'user_id' => $user->id 
                 ]
             );
 
@@ -51,7 +57,6 @@ class SubscriptionController extends Controller
                 'reference' => $reference
             ]);
         } catch (\Exception $e) {
-            // return response()->json(['message' => 'Paystack error: ' . $e->getMessage()], 400);
             return response()->json(['message' => 'Check Internet Connection '], 400);
         }
     }

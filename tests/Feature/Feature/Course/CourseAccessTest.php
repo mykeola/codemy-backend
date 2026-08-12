@@ -67,7 +67,7 @@ class CourseAccessTest extends TestCase
         $this->actingAs($expiredUser)
             ->getJson(route('courses.show', $subCourse->id))
             ->assertStatus(200) 
-            ->assertJson(['access_granted' => false]); 
+            ->assertJson(['data' => ['access_granted' => false]]); 
     }
 
     /**
@@ -106,6 +106,6 @@ class CourseAccessTest extends TestCase
         $this->actingAs($user)
             ->getJson(route('courses.show', $premiumCourse->id))
             ->assertStatus(200)
-            ->assertJson(['access_granted' => false]);
+            ->assertJson(['data' => ['access_granted' => false]]);
     }
 }

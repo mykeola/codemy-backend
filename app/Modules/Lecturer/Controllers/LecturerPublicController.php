@@ -9,6 +9,16 @@ use Illuminate\Support\Facades\DB;
 
 class LecturerPublicController extends Controller
 {
+    public function index()
+    {
+        $lecturers = Lecturer::where('is_verified', true)
+            ->select('id', 'name', 'bio', 'avatar', 'social_links', 'location')
+            ->latest()
+            ->get();
+
+        return response()->json($lecturers);
+    }
+
     public function show($slug)
     {
         // 1. EXTRACT ID FROM SLUG

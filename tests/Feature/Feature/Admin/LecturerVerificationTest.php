@@ -36,7 +36,7 @@ class LecturerVerificationTest extends TestCase
 
         // 2. Admin hits "Approve" endpoint
         $this->actingAs($admin, 'sanctum') // Admin logs in
-             ->postJson("/api/admin/lecturers/{$lecturer->id}/approve")
+             ->postJson("/api/admin/lecturers/{$lecturer->id}/verify")
              ->assertStatus(200);
 
         // 3. Verify Database Updated

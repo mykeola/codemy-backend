@@ -5,14 +5,22 @@ use App\Modules\Course\Controllers\CourseController;
 use App\Modules\Course\Controllers\LessonController;
 
 Route::prefix('courses')->group(function () {
+    Route::get('/featured', [CourseController::class, 'featured']);
+    // --- 📹 STREAM ROUTE (Signed URLs) ---
+    // Moved OUT of auth:sanctum group so the browser iframe can load it with just the signature
+    Route::get('/lessons/{lesson}/stream', [LessonController::class, 'streamVideo'])
+        ->name('courses.lessons.stream')
+        ->middleware('signed');
 
+    Route::get('/lecturers-list', [CourseController::class, 'getLecturersList']);
+    
     // --- 🔓 BUY ROUTES ---
     Route::middleware(['auth:sanctum'])->group(function () {
+        // Route::get('/lessons/{lesson}/stream', [LessonController::class, 'streamVideo']); // MOVED UP
         Route::post('/{id}/buy', [CourseController::class, 'buy'])->name('courses.buy');
         Route::delete('/{id}', [CourseController::class, 'destroy']);
-        Route::get('/lecturers-list', [CourseController::class, 'getLecturersList']);
         Route::post('/', [CourseController::class, 'store']); 
-
+        Route::put('/{id}', [CourseController::class, 'update']); 
     });
     
     // -------------------------------------------------------------------
@@ -28,8 +36,7 @@ Route::prefix('courses')->group(function () {
         Route::get('/{id}', [CourseController::class, 'myCourseDetails']);
 
         Route::post('/{id}/lessons', [LessonController::class, 'store']); 
-        Route::put('/{id}', [CourseController::class, 'update']); 
-        // Route::delete('/{id}', [CourseController::class, 'destroy']);
+        
         
         // Existing routes...
         Route::get('/{course}/lessons/{lesson}', [LessonController::class, 'show']);
@@ -46,6 +53,7 @@ Route::prefix('courses')->group(function () {
     // -------------------------------------------------------------------
     // 2. PUBLIC ROUTES
     // -------------------------------------------------------------------
+    
     Route::get('/', [CourseController::class, 'index']);
 
     // -------------------------------------------------------------------

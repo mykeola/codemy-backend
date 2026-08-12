@@ -13,7 +13,7 @@ return new class extends Migration
 {
     Schema::create('system_settings', function (Blueprint $table) {
         $table->id();
-        $table->string('platform_name')->default('EduPath Learning');
+        $table->string('platform_name')->default('Codemy');
         $table->boolean('maintenance_mode')->default(false);
         // You can add more global settings here later (e.g., support_email, logo_url)
         $table->timestamps();
@@ -21,7 +21,7 @@ return new class extends Migration
 
     // Insert the default row immediately so the table is never empty
     DB::table('system_settings')->insert([
-        'platform_name' => 'EduPath Learning',
+        'platform_name' => 'Codemy',
         'maintenance_mode' => false,
         'created_at' => now(),
         'updated_at' => now(),

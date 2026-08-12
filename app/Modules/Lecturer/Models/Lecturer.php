@@ -25,9 +25,15 @@ class Lecturer extends Authenticatable
         'certifications' => 'array',
     ];
 
-    // 1. Tell Laravel to always include 'role' in the JSON
-    protected $appends = ['role']; 
+    // 1. Tell Laravel to always include 'role' and 'avatar_url' in the JSON
+    protected $appends = ['role', 'avatar_url']; 
 
+    public function getAvatarUrlAttribute()
+    {
+        if (!$this->avatar) return null;
+        if (str_starts_with($this->avatar, 'http')) return $this->avatar;
+        return asset('storage/' . $this->avatar);
+    }
     // 2. Define what 'role' returns
     public function getRoleAttribute()
     {

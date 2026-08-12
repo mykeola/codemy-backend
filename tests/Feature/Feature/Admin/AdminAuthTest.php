@@ -27,7 +27,7 @@ class AdminAuthTest extends TestCase
 
         // 3. Assert Success
         $response->assertStatus(200)
-                 ->assertJsonStructure(['token', 'role']);
+                 ->assertJsonStructure(['data' => ['token', 'user' => ['role']]]);
     }
 
     public function test_student_cannot_login_as_admin()

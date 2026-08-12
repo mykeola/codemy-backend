@@ -15,13 +15,23 @@ class EarningService
     // Configuration Constants
     const DIRECT_SALE_LECTURER_PERCENT = 0.80;
     
-    // Subscription Math
-    const SUB_PRICE = 4990;
-    const SUB_POOL_SIZE = 100;
-    const SUB_SLOT_VALUE = self::SUB_PRICE / self::SUB_POOL_SIZE; // 49.90 Naira
-    
-    const RETAINER_PERCENT = 0.30; // 30% of SUB_SLOT_VALUE
-    const ENGAGEMENT_PERCENT = 0.50; // 50% of SUB_SLOT_VALUE
+    /**
+     * Calculate how much a single course slot is worth based on dynamic premium quota
+     * and the specific plan the user is on (Monthly vs Yearly).
+     */
+    private function getSubSlotValue(User $user)
+    {
+        $settings = \App\Modules\Admin\Models\SystemSetting::current();
+        
+        // Use the actual plan price from settings
+        $planPrice = ($user->subscription_plan === 'yearly') 
+            ? ($settings->yearly_subscription_price / 12) 
+            : $settings->monthly_subscription_price;
+
+        $quota = $settings->premium_monthly_quota ?: 100;
+        
+        return $planPrice / $quota;
+    }
 
     /**
      * Scenario A: Direct Sale (Marketplace or Paid Course)
@@ -97,170 +107,50 @@ class EarningService
 
         // ✅ Update Wallet
         // $this->updateWallet($item->lecturer_id, $lecturerShare);
-         });
-        Log::info("Earning: Direct Sale recorded for {$item->title} (₦{$lecturerShare})  | Ref: {$uniqueRef}");
+        });
+        Log::info("Earning: Direct Sale recorded for {$item->title} (₦{$lecturerShare}) | Ref: {$uniqueRef}");
     }
 
     /**
-     * Scenario B1: Subscription Retainer
-     * Triggered by: Subscription Success (GrantSubscriptionListener)
+     * Scenario B: Subscription Claim (Consolidated 80% immediate payment)
+     * Replaces old split between Retainer and Engagement Bonus.
      */
-    // public function recordSubscriptionRetainer(Course $course, $userId, $transactionRef)
-    // {
-    //     // --- 🛡️ GUARD CLAUSE ---
-    //     // Engagement bonuses should NEVER be paid for globally free courses
-    //     if ($course->is_free_tier) {
-    //         return;
-    //     }
-        
-    //     // --- ✅ FIX: IDEMPOTENCY CHECK ---
-    //     // Ensure we haven't already paid a retainer for this course on this specific transaction
-    //     $exists = Earning::where('transaction_reference', $transactionRef)
-    //         ->where('earnable_id', $course->id)
-    //         ->where('type', 'subscription_retainer')
-    //         ->exists();
-
-    //     if ($exists) {
-    //         Log::info("Skipped duplicate retainer for course {$course->id} on ref {$transactionRef}");
-    //         return;
-    //     }
-
-    //     $lecturerShare = self::SUB_SLOT_VALUE * self::RETAINER_PERCENT; // ~14.97
-    //     $platformShare = self::SUB_SLOT_VALUE * (1 - self::RETAINER_PERCENT);
-
-    //     Earning::create([
-    //         'lecturer_id' => $course->lecturer_id,
-    //         'payer_id' => $userId,
-    //         'amount' => $lecturerShare,
-    //         'platform_fee' => $platformShare,
-    //         'earnable_type' => Course::class,
-    //         'earnable_id' => $course->id,
-    //         'type' => 'subscription_retainer',
-    //         'transaction_reference' => $transactionRef,
-    //         'status' => 'paid'
-    //     ]);
-    // }
-
-    public function recordSubscriptionRetainer(Course $course, $userId, $transactionRef)
+    public function recordSubscriptionClaim(Course $course, User $user, $transactionRef)
     {
-        if ($course->is_free_tier) return;
+        // 1. Calculate slot value based on current user plan and system settings
+        $slotValue = $this->getSubSlotValue($user);
         
-        // 🚀 THE FIX: Append Course ID to make the reference unique for this specific earning row
-        $uniqueEarningRef = $transactionRef . '-C' . $course->id;
+        // 2. Logic for Share: 
+        // If course is free tier -> platform gets 100%
+        // If course is premium -> lecturer gets 80%, platform gets 20%
+        if ($course->is_free_tier) {
+            $lecturerShare = 0;
+            $platformShare = $slotValue;
+            Log::info("Platform Earning (Free Tier Claim): 100% share for Course {$course->id}");
+        } else {
+            $lecturerShare = $slotValue * self::DIRECT_SALE_LECTURER_PERCENT;
+            $platformShare = $slotValue * (1 - self::DIRECT_SALE_LECTURER_PERCENT);
+        }
 
-        return DB::transaction(function () use ($course, $userId, $uniqueEarningRef) {
-            
-            // Check if THIS specific course earning exists for this sub
-            if (Earning::where('transaction_reference', $uniqueEarningRef)->exists()) {
+        $uniqueRef = $transactionRef . '-CLAIM-C' . $course->id;
+
+        return DB::transaction(function () use ($course, $user, $lecturerShare, $platformShare, $uniqueRef) {
+            if (Earning::where('transaction_reference', $uniqueRef)->exists()) {
+                Log::info("Skipped Duplicate Claim Earning: $uniqueRef");
                 return;
             }
 
-            $lecturerShare = self::SUB_SLOT_VALUE * self::RETAINER_PERCENT;
-            $platformShare = self::SUB_SLOT_VALUE * (1 - self::RETAINER_PERCENT);
-
-            Earning::create([
-                'lecturer_id' => $course->lecturer_id,
-                'payer_id' => $userId,
-                'amount' => $lecturerShare,
-                'platform_fee' => $platformShare,
-                'earnable_type' => Course::class,
-                'earnable_id' => $course->id,
-                'type' => 'subscription_retainer',
-                'transaction_reference' => $uniqueEarningRef, // ✅ Now Unique
-                'status' => 'paid'
-            ]);
-
-            // ✅ Update Wallet
-            // $this->updateWallet($course->lecturer_id, $lecturerShare);
-        });
-    }
-
-    /**
-     * Scenario B2: Subscription Engagement
-     * Triggered by: Student clicking "Start Course" or "Enroll"
-     */
-    // public function recordSubscriptionEngagement(Course $course, $userId)
-    // {
-    //     // --- 🛡️ GUARD CLAUSE ---
-    //     // Engagement bonuses should NEVER be paid for globally free courses
-    //     if ($course->is_free_tier) {
-    //         return;
-    //     }
-        
-    //     $user = User::find($userId);
-    //     $cycleStart = Carbon::parse($user->subscription_expires_at)->subDays(30);
-
-    //     // 1. Check Double Payment Rule
-    //     $exists = Earning::where('payer_id', $userId)
-    //         ->where('earnable_id', $course->id)
-    //         // ->where('earnable_type', Course::class)
-    //         ->where('type', 'subscription_engagement')
-    //         ->where('created_at', '>=', $cycleStart)
-    //         ->exists();
-
-    //     if ($exists) {
-    //         return; // Already paid the bonus, exit silently.
-    //     }
-
-    //     // 2. Calculate Bonus
-    //     $lecturerShare = self::SUB_SLOT_VALUE * self::ENGAGEMENT_PERCENT; // ~24.95
-    //     $platformShare = 0;
-
-    //     Earning::create([
-    //         'lecturer_id' => $course->lecturer_id,
-    //         'payer_id' => $userId,
-    //         'amount' => $lecturerShare,
-    //         'platform_fee' => $platformShare,
-    //         'earnable_type' => Course::class,
-    //         'earnable_id' => $course->id,
-    //         'type' => 'subscription_engagement',
-    //         'transaction_reference' => 'ENGAGE-' . uniqid(),
-    //         'status' => 'paid'
-    //     ]);
-
-    //     Log::info("Earning: Engagement Bonus recorded for {$course->title} (₦{$lecturerShare})");
-    // }
-
-    public function recordSubscriptionEngagement(Course $course, $userId)
-    {
-        Log::info("Subscription Engagement for {$course->title}");
-
-        if ($course->is_free_tier) return;
-        
-        $user = User::find($userId);
-        if (!$user || !$user->subscription_expires_at) return;
-
-        // ✅ FIX: Calculate the start of the current 30-day window
-        $cycleStart = Carbon::parse($user->subscription_expires_at)->subDays(30);
-
-        return DB::transaction(function () use ($course, $user, $cycleStart) {
-            
-            $exists = Earning::where('payer_id', $user->id)
-                ->where('earnable_id', $course->id)
-                ->where('type', 'subscription_engagement')
-                ->where('created_at', '>=', $cycleStart) // ✅ Cycle-based check
-                ->exists();
-
-            if ($exists) return;
-
-            $lecturerShare = self::SUB_SLOT_VALUE * self::ENGAGEMENT_PERCENT;
-            
             Earning::create([
                 'lecturer_id' => $course->lecturer_id,
                 'payer_id' => $user->id,
                 'amount' => $lecturerShare,
-                'platform_fee' => 0,
+                'platform_fee' => $platformShare,
                 'earnable_type' => Course::class,
                 'earnable_id' => $course->id,
-                'type' => 'subscription_engagement',
-                'transaction_reference' => 'ENGAGE-' . uniqid(),
+                'type' => 'subscription_claim',
+                'transaction_reference' => $uniqueRef,
                 'status' => 'paid'
             ]);
-
-            // ✅ Update Wallet
-            // $this->updateWallet($course->lecturer_id, $lecturerShare);
-
-            Log::info("Earning: Engagement Bonus recorded for {$course->title} (₦{$lecturerShare})");
         });
     }
     
@@ -268,64 +158,55 @@ class EarningService
     /**
  * Scenario C: Marketplace Order (Multiple Products)
  */
-public function recordMarketplaceEarnings($order, $transactionRef)
-{
-    return DB::transaction(function () use ($order, $transactionRef) {
-        
-        // Load items if they aren't already loaded
-        $order->load('items.product');
-
-        foreach ($order->items as $item) {
-
-            Log::info("Processing Earning for Item ID: {$item->id}", [
-            'item_price_field' => $item->price,
-            'fallback_product_price' => $item->product->price ?? 'N/A'
-        ]);
-
-            $product = $item->product;
+    public function recordMarketplaceEarnings($order, $transactionRef)
+    {
+        return DB::transaction(function () use ($order, $transactionRef) {
             
-            // Generate a unique ref for this specific product in the order
-            // Example: SUB-123-ORDER-5-PROD-10
-            $uniqueRef = $transactionRef . "-ORD-{$order->id}-P{$product->id}";
+            // Load items if they aren't already loaded
+            $order->load('items.product');
 
-            // Check for duplicates
-            if (Earning::where('transaction_reference', $uniqueRef)->exists()) {
-                continue;
-            }
+            foreach ($order->items as $item) {
 
-            // Calculate shares (using your 80/20 constant)
-            $price = $item->price; // Use the price stored in the order item
-            $lecturerShare = $price * self::DIRECT_SALE_LECTURER_PERCENT;
-            $platformShare = $price * (1 - self::DIRECT_SALE_LECTURER_PERCENT);
-
-            Earning::create([
-                'lecturer_id' => $product->lecturer_id,
-                'payer_id' => $order->user_id,
-                'amount' => $lecturerShare,
-                'platform_fee' => $platformShare,
-                'earnable_type' => get_class($product),
-                'earnable_id' => $product->id,
-                'type' => 'marketplace_sale',
-                'transaction_reference' => $uniqueRef,
-                'status' => 'paid'
+                Log::info("Processing Earning for Item ID: {$item->id}", [
+                'item_price_field' => $item->price,
+                'fallback_product_price' => $item->product->price ?? 'N/A'
             ]);
 
-            // ✅ Update the individual lecturer's wallet
-            // $this->updateWallet($product->lecturer_id, $lecturerShare);
-            
-            Log::info("Marketplace Earning: Credited Lecturer {$product->lecturer_id} for Product {$product->id}");
-        }
-    });
-}
+                $product = $item->product;
+                
+                // Generate a unique ref for this specific product in the order
+                // Example: SUB-123-ORDER-5-PROD-10
+                $uniqueRef = $transactionRef . "-ORD-{$order->id}-P{$product->id}";
 
-    /**
-     * Helper to update the Lecturer's Wallet Balance
-     */
-    // private function updateWallet($lecturerId, $amount)
-    // {
-    //     $wallet = LecturerWallet::firstOrCreate(['lecturer_id' => $lecturerId]);
-    //     $wallet->increment('current_balance', $amount);
-    // }
+                // Check for duplicates
+                if (Earning::where('transaction_reference', $uniqueRef)->exists()) {
+                    continue;
+                }
 
+                // Calculate shares (using your 80/20 constant)
+                $price = $item->price; // Use the price stored in the order item
+                $lecturerShare = $price * self::DIRECT_SALE_LECTURER_PERCENT;
+                $platformShare = $price * (1 - self::DIRECT_SALE_LECTURER_PERCENT);
 
+                Earning::create([
+                    'lecturer_id' => $product->lecturer_id,
+                    'payer_id' => $order->user_id,
+                    'amount' => $lecturerShare,
+                    'platform_fee' => $platformShare,
+                    'earnable_type' => get_class($product),
+                    'earnable_id' => $product->id,
+                    'type' => 'marketplace_sale',
+                    'transaction_reference' => $uniqueRef,
+                    'status' => 'paid'
+                ]);
+
+                // ✅ Update the individual lecturer's wallet
+                // $this->updateWallet($product->lecturer_id, $lecturerShare);
+                
+                Log::info("Marketplace Earning: Credited Lecturer {$product->lecturer_id} for Product {$product->id}");
+            }
+        });
+    }
+
+   
 }

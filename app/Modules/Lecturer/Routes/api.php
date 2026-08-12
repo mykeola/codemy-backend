@@ -5,6 +5,7 @@ use App\Modules\Lecturer\Controllers\LecturerStatsController;
 use App\Modules\Lecturer\Controllers\LecturerProfileController;
 use App\Modules\Lecturer\Controllers\LecturerPublicController;
 
+Route::get('/instructors', [LecturerPublicController::class, 'index']);
 Route::get('/instructors/{slug}', [LecturerPublicController::class, 'show']);
 
 Route::prefix('lecturer')->middleware(['auth:sanctum', 'is_lecturer'])->group(function () {

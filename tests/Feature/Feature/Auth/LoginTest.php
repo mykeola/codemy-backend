@@ -21,7 +21,7 @@ test('student can login with valid credentials', function () {
     ]);
 
     $response->assertStatus(200)
-             ->assertJsonStructure(['token']);
+             ->assertJsonStructure(['data' => ['token']]);
 });
 
 test('student cannot login with wrong password', function () {

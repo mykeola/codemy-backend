@@ -34,10 +34,6 @@ return new class extends Migration
             
             $table->timestamps();
             
-            // 6. Constraints
-            // Prevent double-paying engagement bonus for the same user/course pair
-            // A specific user can only generate ONE 'subscription_engagement' earning for a specific course
-            // We use a partial unique index logic in the Service, or simple application checks.
         });
     }
 

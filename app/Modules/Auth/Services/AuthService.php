@@ -18,7 +18,7 @@ class AuthService
             'is_subscriber' => false, // Default to free tier
         ]);
 
-        // TODO: Trigger event to assign 10 free courses here
+        // Monthly enrollment quota logic is now handled in EnrollmentService on a per-enrollment basis.
 
         $token = $user->createToken('student_token')->plainTextToken;
 
@@ -35,6 +35,22 @@ class AuthService
         $token = $user->createToken('student_token')->plainTextToken;
 
         return ['user' => $user, 'token' => $token];
+    }
+
+    public function registerLecturer(array $data)
+    {
+        $lecturer = Lecturer::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => Hash::make($data['password']),
+            'bio' => $data['expertise'] ?? null,
+            'social_links' => [
+                'website' => $data['portfolio'] ?? null
+            ],
+            'is_verified' => false, // Requires admin approval
+        ]);
+
+        return $lecturer;
     }
 
     // ... existing student methods ...

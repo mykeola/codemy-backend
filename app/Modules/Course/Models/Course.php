@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Database\Factories\CourseFactory;
 use App\Modules\Lecturer\Models\Lecturer;
-use App\Models\User; // <--- Import the Student (User) Model
+use App\Models\User;
 use App\Modules\Course\Models\Review;
 use App\Modules\Course\Models\Lesson;
 
@@ -25,6 +25,12 @@ class Course extends Model
         'price' => 'decimal:2'
     ];
 
+    public function getTotalHoursAttribute()
+    {
+        $minutes = $this->lessons()->sum('duration_minutes') ?? 0;
+        return round($minutes / 60, 1);
+    }
+
     // REQUIRED: Tell Laravel where the factory is (since this model is in a custom folder)
     protected static function newFactory()
     {
@@ -34,8 +40,7 @@ class Course extends Model
     // FIXED RELATIONSHIP: A course belongs to a User (who is a lecturer)
     public function lecturer()
     {
-        // We point to the User model, not the deleted Lecturer model
-        // return $this->belongsTo(\App\Models\User::class, 'lecturer_id');
+
         return $this->belongsTo(Lecturer::class, 'lecturer_id');
 
     }

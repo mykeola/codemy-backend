@@ -42,7 +42,7 @@ class LessonController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'content' => 'nullable|string',
-            'video' => 'nullable|file|mimetypes:video/mp4,video/quicktime,video/x-msvideo|max:102400', 
+            'video' => 'nullable|file|mimes:mp4,mov,avi,webm,mkv|max:102400', 
             'video_url' => 'nullable|string', // Support direct links (YouTube, etc)
             'duration_minutes' => 'nullable|integer',
             'is_preview' => 'boolean',
@@ -53,8 +53,9 @@ class LessonController extends Controller
         $videoPath = null;
 
         if ($request->hasFile('video')) {
-            $path = $request->file('video')->store('course_videos', 'public');
-            $videoPath = asset('storage/' . $path);
+            // 🔒 Private Storage: Use 'local' disk so it's not accessible via /storage/
+            $path = $request->file('video')->store('course_videos', 'local');
+            $videoPath = $path; // Store only the path, not the public URL
         } elseif (!empty($validated['video_url'])) {
             $videoPath = $validated['video_url'];
         }
@@ -102,7 +103,7 @@ class LessonController extends Controller
         $validated = $request->validate([
             'title' => 'sometimes|string|max:255',
             'content' => 'nullable|string',
-            'video' => 'nullable|file|mimetypes:video/mp4,video/quicktime,video/x-msvideo|max:102400', 
+            'video' => 'nullable|file|mimes:mp4,mov,avi,webm,mkv|max:102400', 
             'video_url' => 'nullable|string', 
             'duration_minutes' => 'nullable|integer',
             'is_preview' => 'boolean',
@@ -112,19 +113,16 @@ class LessonController extends Controller
 
         // 3. Handle Video Replacement
         if ($request->hasFile('video')) {
-            // A. Clean up OLD video if it exists on our server
-            if ($lesson->video_url && str_contains($lesson->video_url, 'course_videos')) {
-                 // Convert full URL (http://...) back to relative path (course_videos/...)
-                 $oldPath = str_replace(asset('storage/'), '', $lesson->video_url);
-                 Storage::disk('public')->delete($oldPath);
+            // A. Clean up OLD video if it exists (check if it was a file path)
+            if ($lesson->video_url && !str_starts_with($lesson->video_url, 'http')) {
+                 Storage::disk('local')->delete($lesson->video_url);
             }
 
-            // B. Upload NEW video
-            $path = $request->file('video')->store('course_videos', 'public');
-            $validated['video_url'] = asset('storage/' . $path);
+            // B. Upload NEW video to PRIVATE storage
+            $path = $request->file('video')->store('course_videos', 'local');
+            $validated['video_url'] = $path; // Store path only
             
         } elseif (!empty($validated['video_url'])) {
-            // User provided a text URL (e.g. they switched from file to YouTube link)
             $validated['video_url'] = $validated['video_url'];
         }
 
@@ -215,5 +213,38 @@ public function downloadMaterial($materialId)
 
     // 🚀 This forces the browser to download the file with its original name
     return response()->download($path, $material->title);
+}
+
+    public function streamVideo(Request $request, $lessonId)
+    {
+        // 🔒 The 'signed' middleware has already verified this request is valid and authorized.
+        // We don't need to re-check Auth::user() or permissions because the link
+        // was generated strictly for an authorized user in CourseController@show.
+
+        $lesson = Lesson::findOrFail($lessonId);
+
+        if (!$lesson->video_url) abort(404, 'No video available');
+
+    // Handle External URLs
+    if (str_starts_with($lesson->video_url, 'http')) {
+        return redirect($lesson->video_url);
+    }
+
+    // Handle Local File
+    $path = storage_path('app/private/' . $lesson->video_url); 
+    
+    if (!file_exists($path)) {
+        // Check public storage
+        $path = storage_path('app/public/' . $lesson->video_url); 
+    }
+
+    if (!file_exists($path)) {
+        // Final fallback to root storage/app
+        $path = storage_path('app/' . $lesson->video_url); 
+    }
+
+    if (!file_exists($path)) abort(404, 'File not found: ' . $lesson->video_url);
+
+    return response()->file($path);
 }
 }

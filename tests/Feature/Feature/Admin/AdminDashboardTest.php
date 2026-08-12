@@ -24,7 +24,7 @@ class AdminDashboardTest extends TestCase
 
         // 3. Act
         $response = $this->actingAs($admin, 'sanctum')
-                         ->getJson('/api/admin/lecturers/pending');
+                         ->getJson('/api/admin/lecturers?status=pending');
 
         // 4. Assert
         $response->assertStatus(200)

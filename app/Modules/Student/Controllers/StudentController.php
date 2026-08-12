@@ -9,7 +9,8 @@ use App\Modules\Quiz\Models\QuizAttempt;
 use App\Modules\Course\Models\Lesson; // This import is assumed
 use App\Modules\Certificate\Models\Certificate;
 use Carbon\Carbon; // 👈 Add this line
-use Illuminate\Support\Facades\DB; // 👈 Add this line
+use Illuminate\Support\Facades\DB;
+use App\Modules\Admin\Models\SystemSetting;
 
 class StudentController extends Controller
 {
@@ -44,7 +45,14 @@ class StudentController extends Controller
         $avgQuizScore = QuizAttempt::where('user_id', $user->id)->avg('score');
         $avgQuizScore = round($avgQuizScore ?? 0, 0); 
 
-        // Return data
+        // 5. Enrollment Quota
+        $settings = SystemSetting::current();
+        $limit = $user->is_subscriber ? $settings->premium_monthly_quota : $settings->free_tier_monthly_quota;
+        $used = $user->purchasedCourses()
+            ->wherePivot('access_type', 'enrolled')
+            ->wherePivot('created_at', '>=', now()->startOfMonth())
+            ->count();
+        $quota_percent = $limit > 0 ? round(($used / $limit) * 100) : 0;
         return response()->json([
             'stats' => [
                 'enrolled' => [
@@ -67,6 +75,13 @@ class StudentController extends Controller
                     'change' => '-1.5%', 
                     'isPositive' => ($avgQuizScore >= 80)
                 ],
+            ],
+            'quota' => [
+                'limit' => $limit,
+                'used' => $used,
+                'remaining' => max(0, $limit - $used),
+                'percent' => $quota_percent,
+                'tier' => $user->is_subscriber ? 'Premium' : 'Free Tier'
             ]
         ]);
     }

@@ -3,7 +3,7 @@
 namespace App\Modules\Course\Services;
 
 use App\Modules\Course\Models\Course;
-use App\Modules\Student\Models\User; // Assuming User is your Student model
+use App\Models\User; // Standard User model
 use Carbon\Carbon;
 
 class CourseAccessService

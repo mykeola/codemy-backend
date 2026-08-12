@@ -1,59 +1,122 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Codemy Backend (Modular Monolith)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Welcome to the **Codemy** core engine. This platform uses a **Modular Monolith** architecture designed for extreme scalability, data isolation, and secure financial automation.
 
-## About Laravel
+## 🏗 Architectural Blueprint: MVCSR
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+This project follows the **Model-View-Controller-Service-Repository/Listener** pattern. Unlike standard Laravel apps, logic is grouped by **Module**, not by file type.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Directory Structure
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+```text
+app/Modules/
+└── [ModuleName]/
+    ├── Controllers/  # Entry points & Request validation
+    ├── Models/       # Data representation & Relationships
+    ├── Services/     # THE BRAIN: All business logic resides here
+    ├── Listeners/    # Event-driven side effects (e.g., Payouts)
+    ├── Migrations/   # Module-specific schema
+    └── Routes/       # Module-specific API endpoints
 
-## Learning Laravel
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+---
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## ⚖️ The Core Laws of the System
 
-## Laravel Sponsors
+### 1. The Service Isolation Law
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+**Never** put business logic in a Controller.
 
-### Premium Partners
+* **Bad:** Calculating a lecturer's 80% cut in `CourseController`.
+* **Good:** Calling `EarningService->recordDirectSale()` from a Listener or Controller.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### 2. The Cross-Module Boundary Law
 
-## Contributing
+Modules are isolated.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+* **Rule:** Module A cannot write directly to Module B's database table.
+* **Action:** Module A must call a Service provided by Module B or dispatch a global Event.
 
-## Code of Conduct
+### 3. The Triple-Lock Payout Rule
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+To prevent double-crediting lecturers, every payout must pass three checks:
 
-## Security Vulnerabilities
+1. **Reference Lock:** The `transaction_reference` in the `earnings` table must be unique.
+2. **Price Lock:** Subscription retainers only trigger for courses with `price = 0` or `null`.
+3. **Time Lock:** Subscription enrollments are valid for **30 days**. Re-allocation only triggers a new payout if the previous enrollment is "stale" (> 30 days).
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
-## License
+## 🚀 Getting Started for Developers
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 1. Environment Setup
+
+Clone the repo and create your `.env`. You **must** define these keys:
+
+```bash
+APP_KEY=            # php artisan key:generate --show
+DB_CONNECTION=mysql
+FRONTEND_URL=       # The React URL (no trailing slash)
+PAYSTACK_SECRET_KEY=
+GEMINI_API_KEY=
+
+```
+
+### 2. Dependency Installation
+
+```bash
+composer install
+npm install && npm run build
+
+```
+
+### 3. Database & Migrations
+
+We use a custom `ModularServiceProvider` that automatically finds migrations inside the module folders.
+
+```bash
+php artisan migrate --force
+
+```
+
+---
+
+## 📡 API Standards
+
+### Standard Response Envelope
+
+All responses must return this JSON structure:
+
+```json
+{
+    "status": "success",
+    "message": "Action completed",
+    "data": { ... }
+}
+
+```
+
+### Authentication
+
+* **Driver:** Laravel Sanctum.
+* **Header:** `Authorization: Bearer {token}`.
+
+---
+
+## 🛠 Adding a New Module
+
+To add a feature (e.g., "Webinars"):
+
+1. Create `app/Modules/Webinars`.
+2. Add sub-folders: `Controllers`, `Models`, `Services`, `Routes`.
+3. Define routes in `Routes/api.php`. The system will automatically prefix them with `/api/`.
+4. If the feature requires a payout, add a Listener to react to the `PaymentProcessed` event.
+
+---
+
+## 🛡 Security & Content Protection
+
+* **Private Files:** Digital products are stored on the `local` disk. Use `LibraryController@generateLink` to create temporary **Signed URLs** for downloads.
+* **Public Assets:** Thumbnails and avatars are stored on the `public` disk and accessed via `asset('storage/...')`.
+

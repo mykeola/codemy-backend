@@ -19,19 +19,21 @@ class AdminStatsTest extends TestCase
         $user = User::factory()->create();
         $course = Course::factory()->create(['price' => 5000]);
 
-        // Simulate 2 Purchases
-        DB::table('course_user')->insert([
-            ['user_id' => $user->id, 'course_id' => $course->id, 'price_paid' => 5000, 'access_type' => 'purchased'],
-            ['user_id' => User::factory()->create()->id, 'course_id' => $course->id, 'price_paid' => 5000, 'access_type' => 'purchased']
+        // Simulate Earnings instead of course_user
+        DB::table('earnings')->insert([
+            ['lecturer_id' => 1, 'earnable_type' => 'App\Models\User', 'earnable_id' => 1, 'type' => 'course_sale', 'transaction_reference' => 'TEST_REF_1', 'amount' => 4500, 'platform_fee' => 5000, 'status' => 'completed', 'created_at' => now(), 'updated_at' => now()],
+            ['lecturer_id' => 1, 'earnable_type' => 'App\Models\User', 'earnable_id' => 2, 'type' => 'course_sale', 'transaction_reference' => 'TEST_REF_2', 'amount' => 4500, 'platform_fee' => 5000, 'status' => 'completed', 'created_at' => now(), 'updated_at' => now()]
         ]);
 
         $response = $this->actingAs($admin, 'sanctum')
-                         ->getJson('/api/admin/stats');
+                         ->getJson('/api/admin/dashboard');
 
         $response->assertStatus(200)
                  ->assertJson([
-                     'total_revenue' => 10000, // 5000 + 5000
-                     'total_courses' => 1
+                     'stats' => [
+                         'revenue' => 10000, // 5000 + 5000
+                         'courses' => 1
+                     ]
                  ]);
     }
 }
